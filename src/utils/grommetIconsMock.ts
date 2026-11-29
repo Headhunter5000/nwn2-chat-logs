@@ -3,6 +3,9 @@ import {
   ChevronLeft as LuChevronLeft,
   ChevronRight as LuChevronRight,
   ChevronUp as LuChevronUp,
+  Clock as LuClock,
+  Eye as LuEye,
+  EyeOff as LuEyeOff,
   Minus as LuMinus,
   Plus as LuPlus,
   Search as LuSearch,
@@ -40,6 +43,9 @@ const icons = {
   chevronLeft: create(LuChevronLeft),
   chevronRight: create(LuChevronRight),
   chevronUp: create(LuChevronUp),
+  clock: create(LuClock),
+  eye: create(LuEye),
+  eyeOff: create(LuEyeOff),
   //list: create(LuList),
   //lock: create(LuLock),
   //maximize2: create(LuMaximize2),
@@ -85,6 +91,10 @@ export const FormDown = icons.chevronDown;
 export const FormUp = icons.chevronUp;
 export const Close = icons.x;
 export const FormClose = icons.x;
+
+export const Clock = icons.clock;
+export const View = icons.eye;
+export const Hide = icons.eyeOff;
 
 export const Actions = Blank; //icons.moveHorizontal;
 export const ClosedCaption = Blank; //icons.tv;

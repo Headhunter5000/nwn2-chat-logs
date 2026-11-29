@@ -3,8 +3,8 @@
 import yaml from '@rollup/plugin-yaml';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vitest/config'; // ← change this
-import pkg from './package.json';
+import { defineConfig } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 
 export default defineConfig({
   plugins: [react(), yaml()],
@@ -14,7 +14,7 @@ export default defineConfig({
     alias: [
       {
         find: /^grommet-icons(\/.*)?$/,
-        replacement: path.resolve(__dirname, './src/utils/grommetIconsMock.ts'),
+        replacement: path.resolve(import.meta.dirname, './src/utils/grommetIconsMock.ts'),
       },
     ],
   },
