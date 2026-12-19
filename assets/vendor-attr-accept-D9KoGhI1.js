@@ -1,0 +1,1 @@
+function e(e,r){if(e&&r){const t=(Array.isArray(r)?r:r.split(",")).filter(e=>""!==e.trim());if(0===t.length)return!0;const n=e.name||"",o=(e.type||"").toLowerCase(),s=o.replace(/\/.*$/,"");return t.some(e=>{const r=e.trim().toLowerCase();return"."===r.charAt(0)?n.toLowerCase().endsWith(r):r.endsWith("/*")?s===r.replace(/\/.*$/,""):o===r})}return!0}export{e as t};
