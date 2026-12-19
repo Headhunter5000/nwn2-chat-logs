@@ -29,6 +29,12 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      // Vitest 5: `all` wurde entfernt – `include` nimmt nun auch ungetestete Dateien auf
+      include: ['src/**'],
+    },
   },
   build: {
     minify: 'terser',
