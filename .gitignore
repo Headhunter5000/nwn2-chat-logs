@@ -25,6 +25,7 @@ yarn-error.log*
 
 # project specific
 /logs
+/.tmp
 
 # ai agent config
 .kilo
