@@ -44,11 +44,3 @@ ESLint can be re-enabled only when one of the following is true:
     in the repo). Use `>/dev/null` / `2>/dev/null` instead.
   - `dir /b` with backslash paths: `dir` is only an ls-like shim here, and
     bash eats backslashes. Use `ls` / `find` with forward slashes.
-
-## Pull requests
-
-- The `gh` CLI is **not installed** on this machine (verified: not in PATH,
-  not in standard install locations). Always use the **browse MCP** (the
-  user's real browser) to create and manage pull requests on GitHub — open
-  the repo's compare/PR page, fill in title and description, and submit.
-  Do not attempt `gh` again.
