@@ -34,3 +34,13 @@ ESLint can be re-enabled only when one of the following is true:
 
 > Note: upgrading `typescript-eslint` alone does **not** fix it — 8.76.0 still
 > contains the same `versionMajor >= 7` guard.
+
+## Shell conventions
+
+- The shell tool runs **bash on Windows** (Git Bash), not cmd.exe. Never use
+  cmd idioms:
+  - `>nul` / `2>nul`: bash has no `nul` device — it creates a real file named
+    `nul` in the working directory (this actually happened once and left junk
+    in the repo). Use `>/dev/null` / `2>/dev/null` instead.
+  - `dir /b` with backslash paths: `dir` is only an ls-like shim here, and
+    bash eats backslashes. Use `ls` / `find` with forward slashes.
