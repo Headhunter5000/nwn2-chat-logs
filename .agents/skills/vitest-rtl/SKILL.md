@@ -1,49 +1,48 @@
 ---
 name: vitest-rtl
 description: >
-  Use this skill for ANY task involving Vitest — including plain TypeScript/JavaScript
-  unit tests, utility functions, hooks, modules, and React components. Triggers include:
-  any mention of vitest, vite, vi.mock, vi.fn, vi.spyOn, describe/it/expect blocks,
-  writing or fixing a test file, adding test coverage, mocking a module or function,
-  testing a hook or utility, snapshot tests, or any file ending in .test.ts,
-  .test.tsx, .spec.ts, or .spec.tsx. Also triggers for React Testing Library (RTL)
-  specifically: @testing-library/react, userEvent, render, screen. Do NOT skip this
-  skill for non-React tests — Vitest conventions (file placement, mocking, async
-  patterns) apply equally to plain unit tests.
+  Use for ANY task involving Vitest — plain unit tests, utilities, hooks,
+  modules, and React components. Triggers: vitest, vite, vi.mock, vi.fn,
+  vi.spyOn, describe/it/expect blocks, writing or fixing tests, coverage,
+  mocking a module or function, snapshots, any *.test.ts(x) or *.spec.ts(x)
+  file; and React Testing Library: @testing-library/react, userEvent, render,
+  screen. Also applies to non-React tests (file placement, mocking, async
+  conventions apply equally).
 ---
 
-# React + Vitest + React Testing Library
+# Vitest + React Testing Library
 
-## File placement convention
+## Project setup — already wired, don't reconfigure
 
-Test files live **next to the file they test**, in the same directory, named with a
-`.test.tsx` (or `.test.ts`) suffix. The surrounding directory structure doesn't matter —
-whatever it looks like in the codebase, the test file goes right beside the source file.
+- `src/setupTests.ts` loads automatically via `setupFiles` (vite.config.ts):
+  jest-dom matchers (`toBeInTheDocument`, …) and `fake-indexeddb`.
+- Tests deliberately run **without an initialized i18next instance** — assert
+  on raw translation keys (e.g. `getByText('common.search')`), never on
+  translated strings.
+- `src/utils/testUtils.tsx` already provides `renderWithProviders` (Grommet +
+  MemoryRouter + ChatLogsProvider) plus `expectToEqualJSON` /
+  `expectNotToEqualJSON`. Use them; don't write your own wrapper.
+- Vitest runs with `globals: true`, but the project convention is explicit
+  imports from `vitest` — keep doing that.
 
-```
-Button.tsx          → Button.test.tsx
-useCounter.ts       → useCounter.test.ts
-format.ts           → format.test.ts
-```
+## File placement
 
-Never place tests in a separate `__tests__/` folder unless the user explicitly asks.
+Co-locate tests next to the source file: `Button.tsx` → `Button.test.tsx`,
+`useCounter.ts` → `useCounter.test.ts`. Never create `__tests__/` folders
+unless the user explicitly asks.
 
----
-
-## Imports — always use these
+## Imports
 
 ```ts
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 ```
 
-Do **not** import from `@testing-library/react/pure` unless you have a specific reason
+Don't import from `@testing-library/react/pure` without a specific reason
 (e.g. custom cleanup timing).
 
----
-
-## Test file skeleton
+## Skeleton
 
 ```tsx
 // Button.test.tsx
@@ -55,9 +54,7 @@ import { Button } from "./Button";
 describe("Button", () => {
   it("renders its label", () => {
     render(<Button>Click me</Button>);
-    expect(
-      screen.getByRole("button", { name: /click me/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /click me/i })).toBeInTheDocument();
   });
 
   it("calls onClick when pressed", async () => {
@@ -70,226 +67,135 @@ describe("Button", () => {
 });
 ```
 
----
+## Queries — priority order
 
-## Querying — priority order
+Query the way users perceive the page:
 
-Follow the RTL guiding principle: query the way users perceive the page.
+1. `getByRole` — default for buttons, inputs, headings, links
+2. `getByLabelText` — form fields with a `<label>`
+3. `getByPlaceholderText` — inputs without a label
+4. `getByText` — non-interactive text content
+5. `getByDisplayValue` — controlled inputs/selects/textareas
+6. `getByAltText`, `getByTitle` — images, tooltips
+7. `getByTestId` — last resort, only when no semantic query works
 
-| Priority | Query                  | When to use                                      |
-| -------- | ---------------------- | ------------------------------------------------ |
-| 1        | `getByRole`            | Most elements — buttons, inputs, headings, links |
-| 2        | `getByLabelText`       | Form fields associated with a `<label>`          |
-| 3        | `getByPlaceholderText` | Inputs when no label exists                      |
-| 4        | `getByText`            | Non-interactive text content                     |
-| 5        | `getByDisplayValue`    | Controlled inputs/selects/textareas              |
-| 6        | `getByAltText`         | Images                                           |
-| 7        | `getByTitle`           | Tooltip / title attributes                       |
-| 8        | `getByTestId`          | Last resort — only when no semantic query works  |
+Avoid `container.querySelector` and `getByClassName`; add an accessible role or
+`data-testid` to the component instead.
 
-**Avoid** `container.querySelector` and `getByClassName`. If you reach for them, add an
-accessible role or `data-testid` to the component instead.
+## Interactions — userEvent, not fireEvent
 
----
-
-## User interactions
-
-Always use `userEvent` (v14+) instead of `fireEvent` for interactions. It more
-accurately simulates real browser behaviour (focus, pointer events, key sequences).
+Always use `userEvent` (v14+): it simulates real browser behaviour (focus,
+pointer events, key sequences) far more accurately.
 
 ```ts
-const user = userEvent.setup(); // call once per test or in beforeEach
-
-await user.click(element);
+const user = userEvent.setup(); // once per test or in beforeEach
+await user.click(el);
 await user.type(input, "hello");
 await user.clear(input);
 await user.selectOptions(select, "option-value");
 await user.keyboard("{Enter}");
-await user.tab();
 ```
 
----
+Exception: `fireEvent` is acceptable when userEvent's internal timers conflict
+with `vi.useFakeTimers()` (e.g. testing debounced/throttled input — see
+`Search.test.tsx`).
 
 ## Async assertions
-
-Prefer `waitFor` when asserting on things that appear after async work:
 
 ```ts
 await waitFor(() => {
   expect(screen.getByText("Loaded!")).toBeInTheDocument();
 });
-
-// Or the shorthand for a single element appearing:
+// or the shorthand for a single element appearing:
 await screen.findByText("Loaded!");
 ```
 
-Do **not** use arbitrary `setTimeout` delays.
-
----
+Never use arbitrary `setTimeout` delays.
 
 ## Mocking
 
-### Module mock (vi.mock)
-
-Place `vi.mock(...)` calls **at the top of the file**, before imports (Vitest hoists them).
-
 ```ts
-vi.mock("./api", () => ({
-  fetchUser: vi.fn(),
-}));
-
-// Then in your test:
+// Module mock — at top of file; Vitest hoists vi.mock above imports
+vi.mock("./api", () => ({ fetchUser: vi.fn() }));
 import { fetchUser } from "./api";
 vi.mocked(fetchUser).mockResolvedValue({ id: 1, name: "Alice" });
-```
 
-### Spy on a function
-
-```ts
-const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-// after test:
-spy.mockRestore();
-```
-
-### Mock a default export
-
-```ts
+// Default export mock
 vi.mock("./logger", () => ({ default: vi.fn() }));
+
+// Spy on a function (restore afterwards)
+const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+spy.mockRestore();
+
+// Reset between tests
+beforeEach(() => vi.clearAllMocks());  // clear call history
+afterEach(() => vi.restoreAllMocks()); // restore spies
 ```
 
-### Reset mocks between tests
-
-```ts
-beforeEach(() => {
-  vi.clearAllMocks(); // clear call history
-});
-
-afterEach(() => {
-  vi.restoreAllMocks(); // restore spies
-});
-```
-
----
-
-## Testing custom hooks
-
-Use `renderHook` from `@testing-library/react`:
+## Custom hooks
 
 ```ts
 import { renderHook, act } from "@testing-library/react";
-import { useCounter } from "./useCounter";
 
-it("increments the count", () => {
-  const { result } = renderHook(() => useCounter());
-  act(() => result.current.increment());
-  expect(result.current.count).toBe(1);
-});
+const { result } = renderHook(() => useCounter());
+act(() => result.current.increment());
+expect(result.current.count).toBe(1);
 ```
 
----
+## Context providers
 
-## Wrapping with providers
-
-When a component needs context (Router, Theme, Redux, etc.), create a reusable wrapper:
+For anything needing app context (Router, Theme, Stats), use the existing
+helper — and never import `react-router-dom` (this project uses `react-router`
+v8):
 
 ```tsx
-// test-utils.tsx  (shared helper, lives in src/test-utils.tsx or similar)
-import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { renderWithProviders } from "../utils/testUtils";
 
-function AllProviders({ children }: { children: React.ReactNode }) {
-  return <MemoryRouter>{children}</MemoryRouter>;
-}
-
-export function renderWithProviders(ui: React.ReactElement, options = {}) {
-  return render(ui, { wrapper: AllProviders, ...options });
-}
+renderWithProviders(<MyPage />);
 ```
 
-Then in individual test files:
+For isolated component tests, provide only the specific context needed (e.g.
+`ChatLogsContext.Provider` as in `Search.test.tsx`) instead of the full stack.
+
+## Snapshots
+
+The project uses none. If truly needed: only for stable, purely presentational
+components; update intentionally with `bunx vitest -u`.
+
+## Common assertions
 
 ```ts
-import { renderWithProviders } from '../test-utils'
-renderWithProviders(<MyPage />)
-```
-
----
-
-## Snapshot tests
-
-Use sparingly — only for stable, purely presentational components. Prefer explicit
-assertions for anything with logic.
-
-```ts
-it('matches snapshot', () => {
-  const { container } = render(<Badge label="new" />)
-  expect(container).toMatchSnapshot()
-})
-```
-
-Update snapshots intentionally: `vitest --update-snapshots` (or `vitest -u`).
-
----
-
-## Common patterns
-
-### Assert element is NOT in the document
-
-```ts
+// Absence: query* returns null instead of throwing
 expect(screen.queryByText("Error")).not.toBeInTheDocument();
-```
 
-(`query*` returns `null` instead of throwing; use it for absence checks.)
-
-### Assert on multiple items
-
-```ts
+// Multiple items
 const items = screen.getAllByRole("listitem");
 expect(items).toHaveLength(3);
-expect(items[0]).toHaveTextContent("Apple");
-```
 
-### Assert accessible name / attribute
-
-```ts
+// Accessible name / value / checked state
 expect(button).toHaveAccessibleName("Submit form");
 expect(input).toHaveValue("hello");
-expect(checkbox).toBeChecked();
-expect(link).toHaveAttribute("href", "/about");
-```
 
-### Scoped queries with `within`
-
-```ts
+// Scoped queries
 const dialog = screen.getByRole("dialog");
-const confirmBtn = within(dialog).getByRole("button", { name: /confirm/i });
+within(dialog).getByRole("button", { name: /confirm/i });
 ```
 
----
-
-## After writing tests — always run them
-
-Once the test file is written, **always run the tests immediately** using bash:
+## After writing — always run the tests immediately
 
 ```bash
-npx vitest run path/to/MyFile.test.tsx
+bunx vitest run path/to/MyFile.test.tsx
 ```
 
-If the project has a test script in `package.json`, prefer that:
-
-```bash
-npm test -- path/to/MyFile.test.tsx
-```
-
-Check the output and fix any failures before considering the task done. Do not stop after writing the file.
-
----
+- Never `npm`/`npx` — Bun is enforced (`engines` in package.json).
+- Don't use `bun run test` for a single file: the `test` script is watch mode.
+- Check the output and fix failures before considering the task done. Do not
+  stop after writing the file.
 
 ## What NOT to do
 
-- ❌ `wrapper.find(...)` — this is Enzyme, not RTL
-- ❌ `component.instance()` — no direct instance access in RTL
-- ❌ `fireEvent.click(el)` — use `await user.click(el)` instead
+- ❌ `wrapper.find(...)` / `component.instance()` — Enzyme, not RTL
+- ❌ `fireEvent` as the default — use `await user.click(el)` (exception: fake-timer conflicts)
 - ❌ `await new Promise(r => setTimeout(r, 500))` — use `waitFor` / `findBy*`
-- ❌ `getByTestId` as a first resort — only use when semantic queries aren't viable
-- ❌ Placing test files in `__tests__/` folders — co-locate them with the source file
+- ❌ `getByTestId` as first resort — semantic queries first
+- ❌ Tests in `__tests__/` folders — co-locate with the source file
