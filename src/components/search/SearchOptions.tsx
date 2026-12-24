@@ -40,7 +40,7 @@ const SearchOptions = ({ searchColumn, setSearchColumn, limit, setLimit } : Sear
       </FormField>
       <FormField label={t('component.search.option.limit.label')}>
         <RadioButtonGroup
-          name="searchColumn"
+          name="searchLimit"
           direction="row"
           options={LIMIT_OPTIONS}
           value={limit}
