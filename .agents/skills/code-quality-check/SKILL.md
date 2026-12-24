@@ -6,7 +6,7 @@ description: >
   it for small or trivial edits. Two phases: (1) before writing, read the ESLint
   config so formatting rules (trailing commas, quotes, semicolons, indentation)
   are known upfront; (2) after writing, run type checking (always works) and
-  ESLint (currently broken in this project — see body). Trigger words: edit,
+  ESLint. Trigger words: edit,
   fix, create, refactor, add, update, change, implement, write — on any .js
   .jsx .ts .tsx file. For test files (*.test.ts(x), *.spec.ts(x), __tests__/,
   Vitest/RTL APIs), also follow the vitest-rtl skill — the two are complementary,
@@ -43,11 +43,9 @@ Write correctly the first time — don't wait for the linter to catch violations
 bunx tsc -b                      # or: bunx tsc -b -p <path/to/tsconfig.json>
 ```
 
-**ESLint — currently broken in this project:** `bunx eslint <file>` crashes at
-startup because typescript-eslint 8.x refuses TypeScript 7.0 (tracked upstream
-in typescript-eslint#10940; conditions to re-enable are documented in
-`AGENTS.md`). If it still crashes: skip the lint run, note it briefly, and rely
-on Phase 1. If it runs again: `bunx eslint <file>` and fix errors directly —
+**ESLint — currently broken in this project; details in `AGENTS.md`:** if
+`bunx eslint <file>` crashes, skip the lint run, note it briefly, and rely on
+Phase 1. If it runs again: `bunx eslint <file>` and fix errors directly —
 never just suppress them.
 
 ## On failures
