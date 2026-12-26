@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import type { ChatLog } from '../../types/ChatLog';
 import { finalFilterLogs, preFilterLogs } from './searchFilters';
 
@@ -51,40 +52,85 @@ describe('preFilterLogs', () => {
 });
 
 describe('finalFilterLogs', () => {
-  it('returns filtered messages with owner, date, messageIndex and formatted message', () => {
-    const result = finalFilterLogs('hello', 'plainMessage', 50)(logs as ChatLog[]);
+  const multiMatchLogs = [
+    {
+      file: 'file1.log',
+      char: 'Alice Mayer',
+      date: '2023-01-01',
+      messages: [
+        { char: 'Lukas Weber', plainMessage: 'Hello World' },
+        { char: 'Leon Klein', plainMessage: 'world again' },
+        { char: 'Lukas Weber', plainMessage: 'Goodbye' },
+      ],
+    },
+  ] as ChatLog[];
+
+  it('returns matches in reverse message order with the original metadata', () => {
+    const result = finalFilterLogs('world', 'plainMessage', 50)(multiMatchLogs);
+
     expect(result).toHaveLength(2);
     expect(result[0]).toMatchObject({
+      messageIndex: 1,
+      owner: 'Alice Mayer',
+      char: 'Leon Klein',
+      date: '2023-01-01',
+      plainMessage: 'world again',
+      formattedMessage: '<strong>world</strong> again',
+    });
+    expect(result[1]).toMatchObject({
       messageIndex: 0,
       owner: 'Alice Mayer',
       char: 'Lukas Weber',
       date: '2023-01-01',
       plainMessage: 'Hello World',
-    });
-    expect(result[1]).toMatchObject({
-      messageIndex: 1,
-      owner: 'Bob Olsen',
-      char: 'Noah Richter',
-      date: '2023-02-01',
-      plainMessage: 'Yo, hello again',
+      formattedMessage: 'Hello <strong>World</strong>',
     });
   });
 
-  it('filter based on char', () => {
-    const result = finalFilterLogs('Hanna', 'char', 10)(logs as ChatLog[]);
+  it('filters by char case-insensitively', () => {
+    const result = finalFilterLogs('hanna', 'char', 10)(logs as ChatLog[]);
+
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       messageIndex: 0,
       owner: 'Bob Olsen',
       char: 'Hanna Koch',
-      date: '2023-02-01',
-      plainMessage: 'hi there',
+      formattedChar: '<strong>Hanna</strong> Koch',
     });
   });
 
-  it('applies limit correctly', () => {
-    const limited = finalFilterLogs('hello', 'plainMessage', 1)(logs as ChatLog[]);
-    expect(limited).toHaveLength(1);
-    expect(limited[0].plainMessage).toBe('Hello World');
+  it('stops at the requested limit', () => {
+    const result = finalFilterLogs('world', 'plainMessage', 1)(multiMatchLogs);
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      messageIndex: 1,
+      plainMessage: 'world again',
+    });
+  });
+
+  it('returns all matches when the limit is zero', () => {
+    const result = finalFilterLogs('world', 'plainMessage', 0)(multiMatchLogs);
+
+    expect(result).toHaveLength(2);
+  });
+
+  it('treats regex special characters literally', () => {
+    const literalLogs = [
+      {
+        file: 'file.log',
+        char: 'Alice Mayer',
+        date: '2023-01-01',
+        messages: [
+          { char: 'Lukas Weber', plainMessage: 'a.b' },
+          { char: 'Leon Klein', plainMessage: 'axb' },
+        ],
+      },
+    ] as ChatLog[];
+
+    const result = finalFilterLogs('a.b', 'plainMessage', 50)(literalLogs);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].plainMessage).toBe('a.b');
   });
 });

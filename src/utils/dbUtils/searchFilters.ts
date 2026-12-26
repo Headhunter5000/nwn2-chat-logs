@@ -19,39 +19,11 @@ export const preFilterLogs = (search: string, searchColumn: SearchColumn) =>
         typeof column === 'string' && caseInsensitiveIncludes(column, search),
     );
 
-export const finalFilterLogs = (search: string, searchColumn: SearchColumn, limit: number) =>
-  (logs: ChatLog[]) => {
-    const filteredLogs = logs
-      .reduce((acc, { char: owner, date, messages }) => {
-        messages
-          .forEach((message, messageIndex) => {
-            const column = message[searchColumn];
-            if (typeof column === 'string' && caseInsensitiveIncludes(column, search)) {
-              return acc.push({
-                ...message,
-                owner,
-                date,
-                messageIndex,
-                formattedChar: message.char ? formatSearchMessage(message.char, search) : '',
-                formattedMessage: formatCroppedSearchMessage(message.plainMessage, search),
-              });
-            }
-          });
-        return acc;
-      }, [] as SearchFilterProps[]);
-
-    if (limit > 0) {
-      return filteredLogs.slice(0, limit);
-    }
-
-    return filteredLogs;
-  };
-
 const escapeRegExp = (text: string): string => {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 };
 
-export const finalFilterLogs2 = (search: string, searchColumn: SearchColumn, limit: number) =>
+export const finalFilterLogs = (search: string, searchColumn: SearchColumn, limit: number) =>
   (logs: ChatLog[]) => {
     const filteredLogs: SearchFilterProps[] = [];
     const hasLimit = limit > 0;
