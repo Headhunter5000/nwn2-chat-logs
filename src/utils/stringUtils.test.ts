@@ -57,4 +57,14 @@ describe('stringUtils', () => {
     const cleaned = formatPlainMessage(raw);
     expect(cleaned).toBe('Hello World Note End');
   });
+
+  it('crops a long message without a matching search term', () => {
+    const rendered = formatCroppedSearchMessage(
+      'abcdefghijklmnopqrstuvwxyz',
+      'missing',
+      10,
+    );
+
+    expect(rendered).toBe('abcdefghij&hellip;');
+  });
 });

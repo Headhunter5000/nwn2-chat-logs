@@ -133,4 +133,40 @@ describe('finalFilterLogs', () => {
     expect(result).toHaveLength(1);
     expect(result[0].plainMessage).toBe('a.b');
   });
+
+  it('stops before processing later logs after reaching the limit', () => {
+    const laterLogs = [
+      ...multiMatchLogs,
+      {
+        file: 'file2.log',
+        char: 'Bob Olsen',
+        date: '2023-02-01',
+        messages: [
+          { char: 'Noah Richter', plainMessage: 'world later' },
+        ],
+      },
+    ] as ChatLog[];
+
+    const result = finalFilterLogs('world', 'plainMessage', 1)(laterLogs);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].owner).toBe('Alice Mayer');
+  });
+
+  it('uses an empty formatted char when the message has no char', () => {
+    const logsWithoutChar = [
+      {
+        file: 'file.log',
+        char: 'Alice Mayer',
+        date: '2023-01-01',
+        messages: [
+          { plainMessage: 'world' },
+        ],
+      },
+    ] as ChatLog[];
+
+    const result = finalFilterLogs('world', 'plainMessage', 1)(logsWithoutChar);
+
+    expect(result[0].formattedChar).toBe('');
+  });
 });

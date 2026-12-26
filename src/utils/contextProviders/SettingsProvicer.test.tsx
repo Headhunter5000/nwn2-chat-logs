@@ -1,17 +1,19 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useContext } from 'react';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { SettingsContext } from './SettingsContext';
 import { SettingsProvider } from './SettingsProvicer';
 
 // Reads the context so the provider's state can be observed and changed.
 const Probe = () => {
-  const { themeMode, colorizeNames, setThemeMode } = useContext(SettingsContext);
+  const { themeMode, colorizeNames, setThemeMode, setColorizeNames } = useContext(SettingsContext);
   return (
     <>
       <span data-testid="theme-mode">{themeMode}</span>
       <span data-testid="colorize-names">{String(colorizeNames)}</span>
       <button onClick={() => setThemeMode('dark')}>set dark</button>
+      <button onClick={() => setColorizeNames(false)}>disable colorize names</button>
     </>
   );
 };
@@ -54,6 +56,24 @@ describe('SettingsProvider', () => {
     expect(JSON.parse(localStorage.getItem('settings') ?? '')).toEqual({
       themeMode: 'dark',
       colorizeNames: true,
+    });
+  });
+
+  it('persists colorize names updates', async () => {
+    render(
+      <SettingsProvider>
+        <Probe />
+      </SettingsProvider>,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'disable colorize names' }),
+    );
+
+    expect(screen.getByTestId('colorize-names')).toHaveTextContent('false');
+    expect(JSON.parse(localStorage.getItem('settings') ?? '')).toEqual({
+      themeMode: 'light',
+      colorizeNames: false,
     });
   });
 
