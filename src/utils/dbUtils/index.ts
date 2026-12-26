@@ -34,14 +34,16 @@ export const useFilteredChatLogs = (
   limit: number,
 ) =>
   useLiveQuery(
-    () =>
-      db.chats
+    () => {
+      const collection = db.chats
         .orderBy('date')
         .reverse()
-        .filter(preFilterLogs(search, searchColumn))
-        .limit(Math.floor(limit / 2))
+        .filter(preFilterLogs(search, searchColumn));
+
+      return (limit > 0 ? collection.limit(Math.floor(limit / 2)) : collection)
         .toArray()
-        .then(finalFilterLogs(search, searchColumn, limit)),
+        .then(finalFilterLogs(search, searchColumn, limit));
+    },
     [search, searchColumn, limit],
   );
 

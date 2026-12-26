@@ -135,4 +135,16 @@ describe('dbUtils', () => {
     expect(result.current?.map(item => item.id)).toEqual(['new', 'old']);
     expect(result.current?.[0].messageIndex).toBe(1);
   });
+
+  it('returns all matches when the limit is zero', async () => {
+    await addChatLog(LOG);
+
+    const { result } = renderHook(() =>
+      useFilteredChatLogs('hello', 'plainMessage', 0),
+    );
+
+    await waitFor(() => {
+      expect(result.current).toHaveLength(1);
+    });
+  });
 });

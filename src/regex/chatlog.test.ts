@@ -124,6 +124,148 @@ describe('CHAT_LOG_PATTERN', () => {
     expectToEqualJSON(actual, expected);
   });
 
+  test('matches representative structures from a real chat log', () => {
+    const samples = [
+      {
+        entry: '[21:15] : [Dialog] Wähle deinen Zielbereich:',
+        expected: ['21:15', undefined, undefined, 'Dialog', 'Wähle deinen Zielbereich:'],
+      },
+      {
+        entry: "[21:15] [Headhunter5000] Akordia Navar: [Dialog] Har'dor'kar",
+        expected: ['21:15', 'Headhunter5000', 'Akordia Navar', 'Dialog', "Har'dor'kar"],
+      },
+      {
+        entry: '[21:15] [Server]: [ServerTell] Ihr seid nun in einem unbeschränkten PVP (Spieler gegen Spieler)-Gebiet.',
+        expected: [
+          '21:15',
+          'Server',
+          undefined,
+          'ServerTell',
+          'Ihr seid nun in einem unbeschränkten PVP (Spieler gegen Spieler)-Gebiet.',
+        ],
+      },
+      {
+        entry: "[21:29] Vlone Arkenrahel Qu'ellar De' Jiv'undus: [Talk] <color=white>*</color><color=lightgreen>nickt Dur'gos freundlich zu</color><color=white>*</color>",
+        expected: [
+          '21:29',
+          undefined,
+          "Vlone Arkenrahel Qu'ellar De' Jiv'undus",
+          'Talk',
+          "<color=white>*</color><color=lightgreen>nickt Dur'gos freundlich zu</color><color=white>*</color>",
+        ],
+      },
+      {
+        entry: '[21:16] [Necrobaw] Rauvyl: [Tell] Highdiho!',
+        expected: ['21:16', 'Necrobaw', 'Rauvyl', 'Tell', 'Highdiho!'],
+      },
+      {
+        entry: '[21:15] : [Dialog] Erste Zeile\n\nZweite Zeile',
+        expected: ['21:15', undefined, undefined, 'Dialog', 'Erste Zeile\n\nZweite Zeile'],
+      },
+      {
+        entry: '[19:39] [Xylvis] Marek [SL]: [Talk] <color=LightSkyBlue><color=white><i>((kafk))</i></color></color>',
+        expected: [
+          '19:39',
+          'Xylvis',
+          'Marek [SL]',
+          'Talk',
+          '<color=LightSkyBlue><color=white><i>((kafk))</i></color></color>',
+        ],
+      },
+      {
+        entry: '[19:43] [Headhunter5000] Akordia Navar: [Talk] <color=white> Roll Target: General Area\n<color=cyan>DMFI Dice Roll for: Dexterity  Mod: 7  TOTAL: 22</color></color>',
+        expected: [
+          '19:43',
+          'Headhunter5000',
+          'Akordia Navar',
+          'Talk',
+          '<color=white> Roll Target: General Area\n<color=cyan>DMFI Dice Roll for: Dexterity  Mod: 7  TOTAL: 22</color></color>',
+        ],
+      },
+    ];
+
+    for (const { entry, expected } of samples) {
+      CHAT_LOG_PATTERN.lastIndex = 0;
+      expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
+    }
+  });
+
+  test('matches the fixed SL character suffix', () => {
+    const entry = '[22:16] [Xylvis] Marek [SL]: [Talk] <color=white>Test</color>';
+    const expected = [
+      '22:16',
+      'Xylvis',
+      'Marek [SL]',
+      'Talk',
+      '<color=white>Test</color>',
+    ];
+
+    CHAT_LOG_PATTERN.lastIndex = 0;
+    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
+  });
+
+  test('does not accept other bracketed character suffixes', () => {
+    const entry = '[12:00] [User] Char [XX]: [Talk] hello';
+    CHAT_LOG_PATTERN.lastIndex = 0;
+
+    expect(CHAT_LOG_PATTERN.exec(entry)).toBeNull();
+  });
+
+  test('keeps later message tags inside the message', () => {
+    const entry = '[12:00] [User] Char: [Talk] hello [SL]: [Talk] next';
+    const expected = [
+      '12:00',
+      'User',
+      'Char',
+      'Talk',
+      'hello [SL]: [Talk] next',
+    ];
+
+    CHAT_LOG_PATTERN.lastIndex = 0;
+    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
+  });
+
+  test('does not swallow the next entry when the message is empty', () => {
+    const text = '[12:00] [User] Char: [Talk] \n[12:01] [User] Char: [Talk] next';
+    const actual = [...text.matchAll(CHAT_LOG_PATTERN)].map(match => match.slice(1));
+
+    expect(actual).toEqual([
+      ['12:00', 'User', 'Char', 'Talk', ''],
+      ['12:01', 'User', 'Char', 'Talk', 'next'],
+    ]);
+  });
+
+  test('keeps the next entry after blank lines and at text end', () => {
+    const samples = [
+      { separator: '\n\n', firstMessage: 'hello\n' },
+      { separator: '\r\n\r\n', firstMessage: 'hello\r\n' },
+      { separator: '\r\r', firstMessage: 'hello\r' },
+    ];
+
+    for (const { separator, firstMessage } of samples) {
+      const text = `[12:00] [User] Char: [Talk] hello${separator}[12:01] [User] Char: [Talk] next`;
+      const actual = [...text.matchAll(CHAT_LOG_PATTERN)].map(match => match.slice(1));
+
+      expect(actual).toEqual([
+        ['12:00', 'User', 'Char', 'Talk', firstMessage],
+        ['12:01', 'User', 'Char', 'Talk', 'next'],
+      ]);
+    }
+
+    for (const ending of ['', '\n', '\r\n', '\r']) {
+      const text = `[12:00] [User] Char: [Talk] hello${ending}`;
+      CHAT_LOG_PATTERN.lastIndex = 0;
+
+      expect(CHAT_LOG_PATTERN.exec(text)?.slice(1)).toEqual([
+        '12:00',
+        'User',
+        'Char',
+        'Talk',
+        'hello',
+      ]);
+    }
+  });
+
   test('matches multiple entries', () => {
     const expected = [
       [
