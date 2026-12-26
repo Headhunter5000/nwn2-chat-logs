@@ -21,14 +21,14 @@ const flattenKeys = (tree: Record<string, unknown>): string[] => {
 };
 
 // Plural suffix keys (_one, _other, _few, _many, _zero, _two) are resolved by
-// i18next per language's plural rules, and count-style keys (like logs_count)
-// follow the same per-locale convention. Such keys may legitimately differ
-// between languages — a missing one simply falls back to the fallbackLng —
-// so they are excluded from the strict parity comparison.
-const isSuffixKey = (path: string) => /_(one|other|few|many|zero|two|count)$/.test(path);
+// i18next per language's plural rules. They may legitimately differ between
+// languages, so they are excluded from the strict parity comparison.
+// Count-style keys such as logs_count are regular interpolation keys and must
+// remain part of the parity comparison.
+const isPluralSuffixKey = (path: string) => /_(one|other|few|many|zero|two)$/.test(path);
 
 const comparableKeys = (tree: Record<string, unknown>) =>
-  flattenKeys(tree).filter((path) => !isSuffixKey(path));
+  flattenKeys(tree).filter((path) => !isPluralSuffixKey(path));
 
 describe('i18n config', () => {
   it('initializes and serves both locales', async () => {
@@ -53,12 +53,11 @@ describe('plural and count keys', () => {
     expect(i18n.t('page.landing.has_logs.heading', { count: 3 })).toBe('You have chat logs of 3 characters');
   });
 
-  // logs_count lives under different paths per locale (de: page.landing,
-  // en: page.character); a missing path resolves via the fallbackLng.
-  it('interpolates count-style keys and falls back across locales', async () => {
+  // logs_count is a regular interpolation key and must exist at the same path
+  // in both locales.
+  it('interpolates count-style keys in both locales', async () => {
     await i18n.changeLanguage('de');
-    expect(i18n.t('page.landing.logs_count', { count: 5 })).toBe('5 Logs');
-    expect(i18n.t('page.character.logs_count', { count: 5 })).toBe('5 Logs'); // en fallback
+    expect(i18n.t('page.character.logs_count', { count: 5 })).toBe('5 Logs');
 
     await i18n.changeLanguage('en');
     expect(i18n.t('page.character.logs_count', { count: 5 })).toBe('5 Logs');
@@ -76,7 +75,7 @@ describe('plural and count keys', () => {
 });
 
 describe('locale parity', () => {
-  it('en and de define the same key set, ignoring plural/count suffix keys', () => {
+  it('en and de define the same key set, ignoring plural suffix keys', () => {
     expect(comparableKeys(translationDE)).toEqual(comparableKeys(translationEN));
   });
 });
