@@ -3,7 +3,7 @@ import db from '../../config/db';
 import type { ChatLog, ChatLogMessage } from '../../types/ChatLog';
 import type { SearchColumn } from '../../types/SearchColumn';
 import aggregateStats, { type NameAndDate } from './aggregateStats';
-import { finalFilterLogs2, preFilterLogs } from './searchFilters';
+import { finalFilterLogs, preFilterLogs } from './searchFilters';
 
 export const useChatLogStats = () =>
   useLiveQuery(() =>
@@ -34,14 +34,16 @@ export const useFilteredChatLogs = (
   limit: number,
 ) =>
   useLiveQuery(
-    () =>
-      db.chats
+    () => {
+      const collection = db.chats
         .orderBy('date')
         .reverse()
-        .filter(preFilterLogs(search, searchColumn))
-        .limit(Math.floor(limit / 2))
+        .filter(preFilterLogs(search, searchColumn));
+
+      return (limit > 0 ? collection.limit(Math.floor(limit / 2)) : collection)
         .toArray()
-        .then(finalFilterLogs2(search, searchColumn, limit)),
+        .then(finalFilterLogs(search, searchColumn, limit));
+    },
     [search, searchColumn, limit],
   );
 

@@ -4,7 +4,28 @@ import importLogFile from './importLogFile';
 
 const VALID_FILE = 'valid_name (Chatlog) 2023-10-10.log';
 const INVALID_FILE = 'invalid_name.txt';
-const CONTENT_WITH_TS = '[12:00] User: Hello world';
+const CONTENT_WITH_TS =
+  '[12:00] Alice: [Talk] Hello world\n[12:01] Bob: [Dialog] Goodbye';
+const EXPECTED_MESSAGES = [
+  {
+    id: 'id-0',
+    time: '12:00',
+    user: undefined,
+    char: 'Alice',
+    type: 'Talk',
+    message: 'Hello world',
+    plainMessage: 'Hello world',
+  },
+  {
+    id: 'id-1',
+    time: '12:01',
+    user: undefined,
+    char: 'Bob',
+    type: 'Dialog',
+    message: 'Goodbye',
+    plainMessage: 'Goodbye',
+  },
+];
 const NO_TIMESTAMP = 'no timestamp here';
 
 vi.mock('./dbUtils', () => ({
@@ -47,7 +68,12 @@ describe('importLogFile', () => {
     await importLogFile(file, content);
 
     expect(dbUtils.getChatLogIdByFileName).toHaveBeenCalledWith(file);
-    expect(dbUtils.addChatLog).toHaveBeenCalled();
+    expect(dbUtils.addChatLog).toHaveBeenCalledWith({
+      file: VALID_FILE,
+      char: 'valid_name',
+      date: '2023-10-10',
+      messages: EXPECTED_MESSAGES,
+    });
     expect(dbUtils.updateChatLogById).not.toHaveBeenCalled();
   });
 
@@ -62,7 +88,7 @@ describe('importLogFile', () => {
     await importLogFile(file, content);
 
     expect(dbUtils.getChatLogIdByFileName).toHaveBeenCalledWith(file);
-    expect(dbUtils.updateChatLogById).toHaveBeenCalledWith(mockId, expect.any(Array));
+    expect(dbUtils.updateChatLogById).toHaveBeenCalledWith(mockId, EXPECTED_MESSAGES);
     expect(dbUtils.addChatLog).not.toHaveBeenCalled();
   });
 });

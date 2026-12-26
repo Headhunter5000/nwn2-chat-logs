@@ -1,3 +1,7 @@
+// Note: This module is intentionally not covered by unit tests.
+// It only provides visual helpers (grain texture generation/mixing), and the
+// meaningful parts depend on browser canvas APIs that are out of test scope.
+
 type RawImageData = {
   data: Uint8ClampedArray;
   size: number;
