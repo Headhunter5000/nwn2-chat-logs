@@ -2,10 +2,9 @@
 import { describe, expect, test } from 'vitest';
 import { formatHtmlMessage } from './formatHtmlMessage';
 
-// Real message strings taken from actual NWN2 chat logs: the message capture
-// group of REAL_LOG_SAMPLES in src/regex/chatlog.samples.test.ts. They cover
-// formatter situations the synthetic cases in formatHtmlMessage.test.ts did
-// not reach.
+// Real message strings from actual NWN2 chat logs and client output, plus a
+// couple of edge cases the synthetic tests in formatHtmlMessage.test.ts do
+// not cover.
 const REAL_LOG_SAMPLES = [
   {
     entry: 'Ihr seid nun in einem unbeschränkten PVP (Spieler gegen Spieler)-Gebiet.',
@@ -28,6 +27,14 @@ const REAL_LOG_SAMPLES = [
   {
     entry: '<color=white> <color=cyan> DMFI Dicebag Result: 1d20 = 3</color></color>',
     expected: '  DMFI Dicebag Result: 1d20 = 3',
+  },
+  {
+    entry: '<color=white>*</color><color=lightgreen>Prüft den Wegweiser</color><color=white>*</color>',
+    expected: '<span class="text-emote">Prüft den Wegweiser</span>',
+  },
+  {
+    entry: '<color=white><i>((also da bin ich ^^))</i></color>',
+    expected: '<span class="text-ooc">also da bin ich ^^</span>',
   },
 ];
 

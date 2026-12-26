@@ -278,25 +278,4 @@ describe('formatHtmlMessage', () => {
       );
     });
   });
-
-  // NEW: realistic full log lines taken directly from actual NWN2 client
-  // output, combining color-tag stripping with wrapper formatting and
-  // an additional nested <i> tag. Highest-value regression coverage
-  // since this is real production input shape rather than synthetic.
-  describe('Real log line regression cases', () => {
-    test('should format a real NWN2 log-style emote line', () => {
-      const input =
-        '<color=white>*</color><color=lightgreen>Prüft den Wegweiser</color><color=white>*</color>';
-      const result = formatHtmlMessage(input);
-      expect(result).toBe(
-        `${openingEmoteSpan}Prüft den Wegweiser${closingSpan}`,
-      );
-    });
-
-    test('should format a real NWN2 log-style OOC line with nested italics tag', () => {
-      const input = '<color=white><i>((also da bin ich ^^))</i></color>';
-      const result = formatHtmlMessage(input);
-      expect(result).toBe(`${openingOOCSpan}also da bin ich ^^${closingSpan}`);
-    });
-  });
 });
