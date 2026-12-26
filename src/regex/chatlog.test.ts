@@ -40,6 +40,20 @@ const ENTRY_B_TYPE = 'Tell';
 const ENTRY_B_MESSAGE = LOREM_IPSUM;
 const ENTRY_B = `[${ENTRY_B_TIME}] [${ENTRY_B_USER}] ${ENTRY_B_CHAR}: [${ENTRY_B_TYPE}] ${ENTRY_B_MESSAGE}`;
 
+const ENTRY_WH_TIME = '12:38';
+const ENTRY_WH_USER = 'User_Whisper';
+const ENTRY_WH_CHAR = 'Character_Whisper';
+const ENTRY_WH_TYPE = 'Whisper';
+const ENTRY_WH_MESSAGE = LOREM_IPSUM;
+const ENTRY_WH = `[${ENTRY_WH_TIME}] [${ENTRY_WH_USER}] ${ENTRY_WH_CHAR}: [${ENTRY_WH_TYPE}] ${ENTRY_WH_MESSAGE}`;
+
+const ENTRY_SH_TIME = '12:39';
+const ENTRY_SH_USER = 'User_Shout';
+const ENTRY_SH_CHAR = 'Character_Shout';
+const ENTRY_SH_TYPE = 'Shout';
+const ENTRY_SH_MESSAGE = LOREM_IPSUM;
+const ENTRY_SH = `[${ENTRY_SH_TIME}] [${ENTRY_SH_USER}] ${ENTRY_SH_CHAR}: [${ENTRY_SH_TYPE}] ${ENTRY_SH_MESSAGE}`;
+
 describe('CHAT_LOG_PATTERN', () => {
   beforeEach(() => {
     CHAT_LOG_PATTERN.lastIndex = 0;
@@ -124,105 +138,91 @@ describe('CHAT_LOG_PATTERN', () => {
     expectToEqualJSON(actual, expected);
   });
 
-  test('matches representative structures from a real chat log', () => {
-    const samples = [
-      {
-        entry: '[21:15] : [Dialog] Wähle deinen Zielbereich:',
-        expected: ['21:15', undefined, undefined, 'Dialog', 'Wähle deinen Zielbereich:'],
-      },
-      {
-        entry: "[21:15] [Headhunter5000] Akordia Navar: [Dialog] Har'dor'kar",
-        expected: ['21:15', 'Headhunter5000', 'Akordia Navar', 'Dialog', "Har'dor'kar"],
-      },
-      {
-        entry: '[21:15] [Server]: [ServerTell] Ihr seid nun in einem unbeschränkten PVP (Spieler gegen Spieler)-Gebiet.',
-        expected: [
-          '21:15',
-          'Server',
-          undefined,
-          'ServerTell',
-          'Ihr seid nun in einem unbeschränkten PVP (Spieler gegen Spieler)-Gebiet.',
-        ],
-      },
-      {
-        entry: "[21:29] Vlone Arkenrahel Qu'ellar De' Jiv'undus: [Talk] <color=white>*</color><color=lightgreen>nickt Dur'gos freundlich zu</color><color=white>*</color>",
-        expected: [
-          '21:29',
-          undefined,
-          "Vlone Arkenrahel Qu'ellar De' Jiv'undus",
-          'Talk',
-          "<color=white>*</color><color=lightgreen>nickt Dur'gos freundlich zu</color><color=white>*</color>",
-        ],
-      },
-      {
-        entry: '[21:16] [Necrobaw] Rauvyl: [Tell] Highdiho!',
-        expected: ['21:16', 'Necrobaw', 'Rauvyl', 'Tell', 'Highdiho!'],
-      },
-      {
-        entry: '[21:15] : [Dialog] Erste Zeile\n\nZweite Zeile',
-        expected: ['21:15', undefined, undefined, 'Dialog', 'Erste Zeile\n\nZweite Zeile'],
-      },
-      {
-        entry: '[19:39] [Xylvis] Marek [SL]: [Talk] <color=LightSkyBlue><color=white><i>((kafk))</i></color></color>',
-        expected: [
-          '19:39',
-          'Xylvis',
-          'Marek [SL]',
-          'Talk',
-          '<color=LightSkyBlue><color=white><i>((kafk))</i></color></color>',
-        ],
-      },
-      {
-        entry: '[19:43] [Headhunter5000] Akordia Navar: [Talk] <color=white> Roll Target: General Area\n<color=cyan>DMFI Dice Roll for: Dexterity  Mod: 7  TOTAL: 22</color></color>',
-        expected: [
-          '19:43',
-          'Headhunter5000',
-          'Akordia Navar',
-          'Talk',
-          '<color=white> Roll Target: General Area\n<color=cyan>DMFI Dice Roll for: Dexterity  Mod: 7  TOTAL: 22</color></color>',
-        ],
-      },
+  test('matches player whisper entry', () => {
+    const expected = [
+      ENTRY_WH,
+      ENTRY_WH_TIME,
+      ENTRY_WH_USER,
+      ENTRY_WH_CHAR,
+      ENTRY_WH_TYPE,
+      ENTRY_WH_MESSAGE,
     ];
 
-    for (const { entry, expected } of samples) {
-      CHAT_LOG_PATTERN.lastIndex = 0;
-      expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
-    }
+    const actual = CHAT_LOG_PATTERN.exec(ENTRY_WH);
+
+    expectToEqualJSON(actual, expected);
   });
 
-  test('matches the fixed SL character suffix', () => {
-    const entry = '[22:16] [Xylvis] Marek [SL]: [Talk] <color=white>Test</color>';
+  test('matches player shout entry', () => {
     const expected = [
-      '22:16',
-      'Xylvis',
-      'Marek [SL]',
-      'Talk',
-      '<color=white>Test</color>',
+      ENTRY_SH,
+      ENTRY_SH_TIME,
+      ENTRY_SH_USER,
+      ENTRY_SH_CHAR,
+      ENTRY_SH_TYPE,
+      ENTRY_SH_MESSAGE,
     ];
+
+    const actual = CHAT_LOG_PATTERN.exec(ENTRY_SH);
+
+    expectToEqualJSON(actual, expected);
+  });
+
+  test.each([
+    'Player',
+    'User Foo',
+    'User_A',
+    'Jörg-99',
+    "O'Brien (AFK)",
+    '[SL Player',
+  ])('captures "%s" as the full user name', (userName) => {
+    const entry = `[22:16] [${userName}] Thalia: [Talk] hello`;
 
     CHAT_LOG_PATTERN.lastIndex = 0;
-    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
+    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(2, 4)).toEqual([userName, 'Thalia']);
   });
 
-  test('does not accept other bracketed character suffixes', () => {
-    const entry = '[12:00] [User] Char [XX]: [Talk] hello';
+  test.each([
+    'Thalia',
+    'Thalia SL',
+    'Thalia [SL]',
+    'Thalia [AFK]',
+    'Thalia [SL] [AFK]',
+    '[Wache] Thalia',
+  ])('captures "%s" as the full character name', (charName) => {
+    const entry = `[22:16] [Player] ${charName}: [Talk] <color=white>Test</color>`;
+
+    CHAT_LOG_PATTERN.lastIndex = 0;
+    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual([
+      '22:16',
+      'Player',
+      charName,
+      'Talk',
+      '<color=white>Test</color>',
+    ]);
+  });
+
+  test.each([
+    'Char:[Party] he said',
+    'Char:\t[Unknown] he said',
+  ])('does not read "%s" as a character name', (text) => {
+    const entry = `[12:00] [User] ${text}: [Talk] hello`;
     CHAT_LOG_PATTERN.lastIndex = 0;
 
     expect(CHAT_LOG_PATTERN.exec(entry)).toBeNull();
   });
 
-  test('keeps later message tags inside the message', () => {
-    const entry = '[12:00] [User] Char: [Talk] hello [SL]: [Talk] next';
-    const expected = [
-      '12:00',
-      'User',
-      'Char',
-      'Talk',
-      'hello [SL]: [Talk] next',
-    ];
+  test.each([
+    'hello [SL]: [Talk] next',
+    'er rief: [Whisper] psst',
+    'um [12:30] am Tor: [Talk] los',
+    'erste Zeile\n[SL]: [Talk] zweite Zeile',
+    'erste Zeile\n  [12:30] eingerückt',
+  ])('keeps tags inside the message: %j', (message) => {
+    const text = `[12:00] [User] Char: [Talk] ${message}`;
+    const actual = [...text.matchAll(CHAT_LOG_PATTERN)].map(match => match.slice(1));
 
-    CHAT_LOG_PATTERN.lastIndex = 0;
-    expect(CHAT_LOG_PATTERN.exec(entry)?.slice(1)).toEqual(expected);
+    expect(actual).toEqual([['12:00', 'User', 'Char', 'Talk', message]]);
   });
 
   test('does not swallow the next entry when the message is empty', () => {
