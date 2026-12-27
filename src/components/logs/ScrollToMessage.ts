@@ -4,7 +4,7 @@ import { scrollToElement } from '../../utils/scroll';
 const ScrollToMessage = ({ index }: { index?: number }) => {
   useEffect(
     () => {
-      if (index) {
+      if (typeof index === 'number' && index >= 0) {
         let timeout: number;
         let tries = 5;
 

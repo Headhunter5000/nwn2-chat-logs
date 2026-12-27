@@ -34,7 +34,7 @@ const UploadModal = ({
 
   const { errorContent, errorFileName } = error.reduce<ErrorGroups>((acc, file) =>{
     if (file.match(CHAT_LOG_FILE_PATTERN)) acc.errorContent.push(file);
-    acc.errorFileName.push(file);
+    else acc.errorFileName.push(file);
     return acc;
   }, { errorFileName: [], errorContent: [] });
 
@@ -62,7 +62,7 @@ const UploadModal = ({
               <CollapsibleResults
                 label={<FormattedTrans
                   i18nKey="component.import_modal.failed_incompatible_content"
-                  values={{ count: success.length }}
+                  values={{ count: errorContent.length }}
                 />}
                 results={errorContent}
                 color={'blood-500'}
@@ -71,7 +71,7 @@ const UploadModal = ({
               <CollapsibleResults
                 label={<FormattedTrans
                   i18nKey="component.import_modal.failed_wrong_file_Type"
-                  values={{ count: success.length }}
+                  values={{ count: errorFileName.length }}
                 />}
                 results={errorFileName}
                 color={'blood-500'}

@@ -21,9 +21,14 @@ describe('ScrollToMessage', () => {
     expect(scrollToElement).not.toHaveBeenCalled();
   });
 
-  it('does not scroll when index is 0 (falsy)', () => {
-    render(<ScrollToMessage index={0} />);
+  it.each([-1, undefined])('does not scroll when index is %s', index => {
+    render(<ScrollToMessage index={index} />);
     expect(scrollToElement).not.toHaveBeenCalled();
+  });
+
+  it('scrolls to the first message when index is 0', () => {
+    render(<ScrollToMessage index={0} />);
+    expect(scrollToElement).toHaveBeenCalledWith('#message-0');
   });
 
   it('scrolls to the message element when index is set', () => {

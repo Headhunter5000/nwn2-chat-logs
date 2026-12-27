@@ -1,4 +1,5 @@
 import { HTML_TAGS, LINE_BREAK_LAST_ONE, LINE_BREAK_NOT_LAST_ONE } from '../regex/message';
+import { escapeHtml } from './stringUtils';
 
 type WrapperRule = {
   opening: string;
@@ -30,8 +31,7 @@ const wrapperRules: WrapperRule[] = [
 // See formatHtmlMessage.test.ts "Unclosed wrappers" and
 // "Non-intersecting wrapper rule enforcement" for the exact contract.
 export function formatHtmlMessage(input: string): string {
-  const plainInput = input
-    .replace(HTML_TAGS, '')
+  const plainInput = escapeHtml(input.replace(HTML_TAGS, ''))
     .replace(LINE_BREAK_LAST_ONE, '')
     .replace(LINE_BREAK_NOT_LAST_ONE, '<br />');
 

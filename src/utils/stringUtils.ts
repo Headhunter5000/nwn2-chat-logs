@@ -2,8 +2,9 @@ import {
   BRACE_CLOSE,
   BRACE_OPEN,
   HTML_TAGS,
-  LINE_BREAK,
-  STAR,
+  LINE_BREAK_LAST_ONE,
+  LINE_BREAK_NOT_LAST_ONE,
+  STAR
 } from '../regex/message';
 
 export const caseInsensitiveIndexOf = (text: string, search: string) =>
@@ -15,6 +16,11 @@ export const caseInsensitiveIncludes = (text: string, search: string) =>
 export const getMessageId = (file: string, index: number) =>
   `${file} / ${String(index).padStart(4, '0')}`;
 
+export const escapeHtml = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
 export const formatSearchMessage = (message: string, search: string) => {
   const matchIndex = caseInsensitiveIndexOf(message, search);
 
@@ -25,10 +31,10 @@ export const formatSearchMessage = (message: string, search: string) => {
     const matchStr = message.substring(matchIndex, matchIndex + searchLength);
     const afterStr = message.substring(matchIndex + searchLength);
 
-    return `${beforeStr}<strong>${matchStr}</strong>${afterStr}`;
+    return `${escapeHtml(beforeStr)}<strong>${escapeHtml(matchStr)}</strong>${escapeHtml(afterStr)}`;
   }
 
-  return message;
+  return escapeHtml(message);
 };
 
 export const formatCroppedSearchMessage = (message: string, search: string, maxLength = 60) => {
@@ -66,19 +72,20 @@ export const formatCroppedSearchMessage = (message: string, search: string, maxL
     const matchStr = message.substring(matchIndex, matchIndex + searchLength);
     const afterStr = message.substring(matchIndex + searchLength, afterIndexEnd);
 
-    return `${beforePrefix}${beforeStr}<strong>${matchStr}</strong>${afterStr}${afterSuffix}`;
+    return `${beforePrefix}${escapeHtml(beforeStr)}<strong>${escapeHtml(matchStr)}</strong>${escapeHtml(afterStr)}${afterSuffix}`;
   }
 
   if (messageLength > maxLength) {
-    return `${message.substring(0, maxLength)}&hellip;`;
+    return `${escapeHtml(message.substring(0, maxLength))}&hellip;`;
   }
 
-  return message;
+  return escapeHtml(message);
 };
 
 export const formatPlainMessage = (message: string) => message
   .replace(HTML_TAGS, '')
-  .replace(LINE_BREAK, '')
+  .replace(LINE_BREAK_LAST_ONE, '')
+  .replace(LINE_BREAK_NOT_LAST_ONE, ' ') // replace by space
   .replace(STAR, '')
   .replace(BRACE_OPEN, '')
   .replace(BRACE_CLOSE, '');
