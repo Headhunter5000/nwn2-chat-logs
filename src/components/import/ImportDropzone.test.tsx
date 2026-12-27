@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import importLogFile from '../../utils/importLogFile';
 import { renderWithProviders } from '../../utils/testUtils';
 import ImportDropzone from './ImportDropzone';
@@ -60,5 +60,54 @@ describe('ImportDropzone', () => {
     await waitFor(() =>
       expect(importLogFile).toHaveBeenCalledWith(FILE_NAME, '[10:00] ä'),
     );
+  });
+
+  it('shows the hover hint while a file is dragged over the dropzone', async () => {
+    renderWithProviders(<ImportDropzone />);
+    const dropzone = screen.getByTestId('import-dropzone').parentElement;
+    if (!dropzone) throw new Error('Dropzone not found');
+    const file = new File([FILE_CONTENT], FILE_NAME, { type: 'text/html' });
+    const dataTransfer = { files: [file], items: [], types: ['Files'] };
+
+    fireEvent.dragEnter(dropzone, { dataTransfer });
+    expect(await screen.findByText('component.import_dropzone.hint_hovered')).toBeInTheDocument();
+
+    fireEvent.dragLeave(dropzone, { dataTransfer });
+    expect(await screen.findByText('component.import_dropzone.hint_default')).toBeInTheDocument();
+  });
+
+  it('logs aborted and failed file reads', async () => {
+    const readers: MockFileReader[] = [];
+    class MockFileReader {
+      onabort: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onload: (() => void) | null = null;
+
+      constructor() {
+        readers.push(this);
+      }
+
+      readAsArrayBuffer() {}
+    }
+
+    vi.stubGlobal('FileReader', MockFileReader);
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    try {
+      renderWithProviders(<ImportDropzone />);
+      await dropFile(FILE_NAME, FILE_CONTENT);
+      await waitFor(() => expect(readers).toHaveLength(1));
+
+      act(() => {
+        readers[0].onabort?.();
+        readers[0].onerror?.();
+      });
+
+      expect(consoleLog).toHaveBeenCalledWith('file reading was aborted');
+      expect(consoleLog).toHaveBeenCalledWith('file reading has failed');
+    } finally {
+      consoleLog.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });
