@@ -1,0 +1,1 @@
+var t=(t,a,e)=>`/characters/${t}${a?`/${a}`:""}${a&&"number"==typeof e&&e>=0?`/${e}`:""}`,a=t=>t?.split("T")[0],e=t=>new Date(t).toISOString(),r=(t,a)=>new Date(t).toLocaleDateString(a,{year:"numeric",month:"2-digit",day:"2-digit"});export{t as i,a as n,e as r,r as t};
