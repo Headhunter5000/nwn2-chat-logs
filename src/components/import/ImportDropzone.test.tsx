@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderWithProviders } from '../../utils/testUtils';
 import importLogFile from '../../utils/importLogFile';
+import { renderWithProviders } from '../../utils/testUtils';
 import ImportDropzone from './ImportDropzone';
 
 // ImportModal renders a grommet Layer; render it as a plain div (see DeleteModal.test).
@@ -18,7 +18,7 @@ const FILE_CONTENT = '[10:00] TestChar says hello';
 
 // react-dropzone wires the file input's onChange to the drop callback,
 // so defining files and firing change simulates a drop.
-const dropFile = async (name: string, content: string) => {
+const dropFile = async (name: string, content: BlobPart) => {
   const file = new File([content], name, { type: 'text/html' });
   const input = screen.getByLabelText('file upload');
   Object.defineProperty(input, 'files', { value: [file], configurable: true });
@@ -50,5 +50,15 @@ describe('ImportDropzone', () => {
     expect(screen.getByTestId('import-dropzone')).toBeInTheDocument();
     expect(consoleError).toHaveBeenCalledWith(failure);
     consoleError.mockRestore();
+  });
+
+  it('decodes a Windows-1252 file before importing it', async () => {
+    renderWithProviders(<ImportDropzone />);
+    // "[10:00] ä" with "ä" as the single byte 0xE4
+    const bytes = new Uint8Array([...new TextEncoder().encode('[10:00] '), 0xe4]);
+    await dropFile(FILE_NAME, bytes);
+    await waitFor(() =>
+      expect(importLogFile).toHaveBeenCalledWith(FILE_NAME, '[10:00] ä'),
+    );
   });
 });

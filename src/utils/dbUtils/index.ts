@@ -40,7 +40,7 @@ export const useFilteredChatLogs = (
         .reverse()
         .filter(preFilterLogs(search, searchColumn));
 
-      return (limit > 0 ? collection.limit(Math.floor(limit / 2)) : collection)
+      return (limit > 0 ? collection.limit(limit) : collection)
         .toArray()
         .then(finalFilterLogs(search, searchColumn, limit));
     },

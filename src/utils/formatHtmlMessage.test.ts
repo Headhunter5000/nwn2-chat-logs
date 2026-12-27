@@ -53,7 +53,7 @@ describe('formatHtmlMessage', () => {
       const input = '((OOC1)) text *emote1* more ((OOC2)) and *emote2*';
       const result = formatHtmlMessage(input);
       expect(result).toBe(
-         
+
         `${openingOOCSpan}OOC1${closingSpan} text ${openingEmoteSpan}emote1${closingSpan} more ${openingOOCSpan}OOC2${closingSpan} and ${openingEmoteSpan}emote2${closingSpan}`,
       );
     });
@@ -148,7 +148,7 @@ describe('formatHtmlMessage', () => {
       const input = '((!@#$%)) *&*';
       const result = formatHtmlMessage(input);
       expect(result).toBe(
-        `${openingOOCSpan}!@#$%${closingSpan} ${openingEmoteSpan}&${closingSpan}`,
+        `${openingOOCSpan}!@#$%${closingSpan} ${openingEmoteSpan}&amp;${closingSpan}`,
       );
     });
 

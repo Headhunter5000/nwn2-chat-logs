@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ChatLog, ChatLogMessage } from '../../types/ChatLog';
 import { formatHtmlMessage } from '../../utils/formatHtmlMessage';
 import { scrollToTop } from '../../utils/scroll';
-import { getMessageId } from '../../utils/stringUtils';
+import { escapeHtml, getMessageId } from '../../utils/stringUtils';
 import ColoredText from '../common/ColoredText';
 import MessageText from '../common/MessageText';
 import ScrollToMessage from './ScrollToMessage';
@@ -25,13 +25,15 @@ const getColumns = (t : (i18nKey: string) => string) => [
     property: 'user',
     header: t('common.user'),
     size: 'medium',
-    render: ({ user }: { user: string }) => <ColoredText>{user}</ColoredText>,
+    render: ({ user }: { user: string }) =>
+      <ColoredText value={user}>{user && escapeHtml(user)}</ColoredText>,
   },
   {
     property: 'char',
     header: t('common.char'),
     size: 'medium',
-    render: ({ char }: { char: string }) => <ColoredText>{char}</ColoredText>,
+    render: ({ char }: { char: string }) =>
+      <ColoredText value={char}>{char && escapeHtml(char)}</ColoredText>,
   },
   {
     property: 'type',
@@ -119,7 +121,7 @@ const LogMessages = ({ file, date, messages, messageIndex, dataTestId }: LogMess
         columns: columns as ColumnConfig<ChatLogMessage>[],
         data,
       }}
-      key={messageIndex ? mKey || messageIndex : undefined}
+      key={typeof messageIndex === 'number' && messageIndex >= 0 ? mKey || messageIndex : undefined}
       />
       <ScrollToMessage index={messageIndex} />
     </>

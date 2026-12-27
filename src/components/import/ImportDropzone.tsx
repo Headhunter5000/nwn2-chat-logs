@@ -5,6 +5,7 @@ import styled, { css } from 'styled-components';
 
 import { normalizeColor } from 'grommet/utils';
 import { useTranslation } from 'react-i18next';
+import { decodeText } from '../../utils/decodeText';
 import importLogFile from '../../utils/importLogFile';
 import ImportModal from './ImportModal';
 
@@ -46,7 +47,7 @@ const Upload = () => {
         const { result } = reader;
 
         try {
-          await importLogFile(name, result);
+          await importLogFile(name, decodeText(result as ArrayBuffer));
           setSuccess((prev: string[]) => [...prev, name]);
         } catch (err) {
           setError((prev: string[]) => [...prev, name]);
@@ -56,7 +57,7 @@ const Upload = () => {
         setLoadingCountdown(prev => prev - 1);
       };
 
-      reader.readAsText(file);
+      reader.readAsArrayBuffer(file);
     });
   }, []);
 

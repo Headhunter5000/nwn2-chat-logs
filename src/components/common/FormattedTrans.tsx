@@ -8,7 +8,7 @@ interface FormattedTransProps {
 }
 
 const LinkTo = (({ children, to }: { children?: string, to?: string }) => (
-  to ? <InternalLink to={to}>{children}</InternalLink> : <span>children</span>
+  to ? <InternalLink to={to}>{children}</InternalLink> : <span>{children}</span>
 ));
 
 const FormattedTrans = ({

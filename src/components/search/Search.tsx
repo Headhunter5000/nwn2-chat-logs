@@ -42,7 +42,7 @@ const Search = () => {
         (e: React.ChangeEvent<HTMLInputElement>) => {
           const nextValue = e.target.value;
           setValue(nextValue);
-          setLayerVisible(nextValue.length >= MIN_SEARCH_LENGTH);
+          setLayerVisible(nextValue.trim().length >= MIN_SEARCH_LENGTH);
         },
       ),
     [setValue],
