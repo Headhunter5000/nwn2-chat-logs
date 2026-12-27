@@ -49,7 +49,7 @@ const Search = () => {
   );
 
   const hide = useCallback((e?: React.MouseEvent) => {
-    if(e && e.target !== targetRef?.current) {
+    if(!e || e.target !== targetRef?.current) {
       setInputVisible(false);
       setLayerVisible(false);
     }
