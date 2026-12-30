@@ -13,7 +13,7 @@ const isMissingI18nWarning = (args: unknown[]) =>
   typeof args[0] === 'string' &&
   args[0].startsWith('react-i18next::') &&
   args.some(
-    (arg) =>
+    arg =>
       typeof arg === 'object' &&
       arg !== null &&
       (arg as { code?: string }).code === 'NO_I18NEXT_INSTANCE',

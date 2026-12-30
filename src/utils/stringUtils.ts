@@ -4,7 +4,7 @@ import {
   HTML_TAGS,
   LINE_BREAK_LAST_ONE,
   LINE_BREAK_NOT_LAST_ONE,
-  STAR
+  STAR,
 } from '../regex/message';
 
 export const caseInsensitiveIndexOf = (text: string, search: string) =>
@@ -72,7 +72,11 @@ export const formatCroppedSearchMessage = (message: string, search: string, maxL
     const matchStr = message.substring(matchIndex, matchIndex + searchLength);
     const afterStr = message.substring(matchIndex + searchLength, afterIndexEnd);
 
-    return `${beforePrefix}${escapeHtml(beforeStr)}<strong>${escapeHtml(matchStr)}</strong>${escapeHtml(afterStr)}${afterSuffix}`;
+    return (
+      `${beforePrefix}${escapeHtml(beforeStr)}` +
+      `<strong>${escapeHtml(matchStr)}</strong>` +
+      `${escapeHtml(afterStr)}${afterSuffix}`
+    );
   }
 
   if (messageLength > maxLength) {
