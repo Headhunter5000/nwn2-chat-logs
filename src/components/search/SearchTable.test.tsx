@@ -33,7 +33,6 @@ const ROW: SearchFilterProps = {
   id: 'TestChar (Chatlog) 2021-01-01.log / 0000',
   time: '10:00',
   type: 'TEXT',
-  message: 'hello world',
   plainMessage: 'hello world',
   formattedChar: 'TestChar',
   formattedMessage: 'hello world',

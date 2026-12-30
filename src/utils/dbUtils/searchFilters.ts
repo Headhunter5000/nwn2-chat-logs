@@ -1,4 +1,7 @@
-import type { ChatLog, FormattedChatLogMessage } from '../../types/ChatLog';
+import type {
+  SearchableChatLog,
+  SearchableChatLogMessage,
+} from '../../types/ChatLog';
 import type { SearchColumn } from '../../types/SearchColumn';
 import {
   caseInsensitiveIncludes,
@@ -10,10 +13,13 @@ export type SearchFilterProps = {
   owner: string,
   date: string,
   messageIndex: number,
-} & FormattedChatLogMessage;
+} & SearchableChatLogMessage & {
+  formattedChar?: string,
+  formattedMessage: string,
+};
 
 export const preFilterLogs = (search: string, searchColumn: SearchColumn) =>
-  ({ messages }: ChatLog) =>
+  ({ messages }: SearchableChatLog) =>
     messages.some(
       ({ [searchColumn]: column }) =>
         typeof column === 'string' && caseInsensitiveIncludes(column, search),
@@ -24,7 +30,7 @@ const escapeRegExp = (text: string): string => {
 };
 
 export const finalFilterLogs = (search: string, searchColumn: SearchColumn, limit: number) =>
-  (logs: ChatLog[]) => {
+  (logs: SearchableChatLog[]) => {
     const filteredLogs: SearchFilterProps[] = [];
     const hasLimit = limit > 0;
 

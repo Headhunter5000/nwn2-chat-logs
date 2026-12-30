@@ -24,3 +24,18 @@ export interface FormattedChatLogMessage extends ChatLogMessage {
 export interface FormattedChatLog extends ChatLog {
   messages: FormattedChatLogMessage[];
 }
+
+export interface SearchableChatLogMessage {
+  id: string;
+  time: string;
+  char?: string;
+  type: string;
+  plainMessage: string;
+}
+
+export interface SearchableChatLog {
+  id?: number;
+  char: string;
+  date: string;
+  messages: SearchableChatLogMessage[];
+}

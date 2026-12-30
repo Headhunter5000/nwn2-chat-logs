@@ -28,7 +28,7 @@ const flattenKeys = (tree: Record<string, unknown>): string[] => {
 const isPluralSuffixKey = (path: string) => /_(one|other|few|many|zero|two)$/.test(path);
 
 const comparableKeys = (tree: Record<string, unknown>) =>
-  flattenKeys(tree).filter((path) => !isPluralSuffixKey(path));
+  flattenKeys(tree).filter(path => !isPluralSuffixKey(path));
 
 describe('i18n config', () => {
   it('initializes and serves both locales', async () => {

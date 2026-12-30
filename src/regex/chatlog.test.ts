@@ -175,7 +175,7 @@ describe('CHAT_LOG_PATTERN', () => {
     'Jörg-99',
     "O'Brien (AFK)",
     '[SL Player',
-  ])('captures "%s" as the full user name', (userName) => {
+  ])('captures "%s" as the full user name', userName => {
     const entry = `[22:16] [${userName}] Thalia: [Talk] hello`;
 
     CHAT_LOG_PATTERN.lastIndex = 0;
@@ -189,7 +189,7 @@ describe('CHAT_LOG_PATTERN', () => {
     'Thalia [AFK]',
     'Thalia [SL] [AFK]',
     '[Wache] Thalia',
-  ])('captures "%s" as the full character name', (charName) => {
+  ])('captures "%s" as the full character name', charName => {
     const entry = `[22:16] [Player] ${charName}: [Talk] <color=white>Test</color>`;
 
     CHAT_LOG_PATTERN.lastIndex = 0;
@@ -205,7 +205,7 @@ describe('CHAT_LOG_PATTERN', () => {
   test.each([
     'Char:[Party] he said',
     'Char:\t[Unknown] he said',
-  ])('does not read "%s" as a character name', (text) => {
+  ])('does not read "%s" as a character name', text => {
     const entry = `[12:00] [User] ${text}: [Talk] hello`;
     CHAT_LOG_PATTERN.lastIndex = 0;
 
@@ -218,7 +218,7 @@ describe('CHAT_LOG_PATTERN', () => {
     'um [12:30] am Tor: [Talk] los',
     'erste Zeile\n[SL]: [Talk] zweite Zeile',
     'erste Zeile\n  [12:30] eingerückt',
-  ])('keeps tags inside the message: %j', (message) => {
+  ])('keeps tags inside the message: %j', message => {
     const text = `[12:00] [User] Char: [Talk] ${message}`;
     const actual = [...text.matchAll(CHAT_LOG_PATTERN)].map(match => match.slice(1));
 

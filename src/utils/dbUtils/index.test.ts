@@ -11,6 +11,7 @@ import {
   useChatLogStats,
   useChatLogsOfChar,
   useFilteredChatLogs,
+  useSearchableLogs,
 } from './index';
 
 const LOG: ChatLog = {
@@ -105,6 +106,25 @@ describe('dbUtils', () => {
     ]);
   });
 
+  it('loads only the fields needed for search', async () => {
+    await db.chats.add(LOG);
+
+    const { result } = renderHook(() => useSearchableLogs(true));
+
+    await waitFor(() => {
+      expect(result.current).toHaveLength(1);
+    });
+    expect(result.current?.[0].messages[0]).toEqual({
+      id: '1',
+      time: '10:00',
+      char: 'Alpha',
+      type: 'TEXT',
+      plainMessage: 'hello',
+    });
+    expect(result.current?.[0].messages[0]).not.toHaveProperty('user');
+    expect(result.current?.[0].messages[0]).not.toHaveProperty('message');
+  });
+
   it('filters messages and returns them newest first', async () => {
     const searchableLog: ChatLog = {
       ...LOG,
@@ -126,7 +146,7 @@ describe('dbUtils', () => {
     await addChatLog(searchableLog);
 
     const { result } = renderHook(() =>
-      useFilteredChatLogs('hello', 'plainMessage', 2),
+      useFilteredChatLogs(useSearchableLogs(true), 'hello', 'plainMessage', 2),
     );
 
     await waitFor(() => {
@@ -140,7 +160,7 @@ describe('dbUtils', () => {
     await addChatLog(LOG);
 
     const { result } = renderHook(() =>
-      useFilteredChatLogs('hello', 'plainMessage', 0),
+      useFilteredChatLogs(useSearchableLogs(true), 'hello', 'plainMessage', 2),
     );
 
     await waitFor(() => {

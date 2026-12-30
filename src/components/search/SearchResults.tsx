@@ -2,11 +2,18 @@ import { Box, Text } from 'grommet';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { SearchableChatLog } from '../../types/ChatLog';
 import type { SearchColumn, SearchLimit } from '../../types/SearchColumn';
 import { useFilteredChatLogs } from '../../utils/dbUtils';
 import FormattedTrans from '../common/FormattedTrans';
 import SearchOptions from './SearchOptions';
 import SearchTable from './SearchTable';
+
+interface SearchResultsProps {
+  logs: SearchableChatLog[] | undefined;
+  search: string;
+  hide: () => void;
+}
 
 const SearchResultsCount = ({ count, limit }: { count: number, limit: number }) => {
   const suffix = count === limit ? '+' : '';
@@ -17,12 +24,12 @@ const SearchResultsCount = ({ count, limit }: { count: number, limit: number }) 
   );
 };
 
-const SearchResults = ({ search = '', hide } : { search: string, hide: () => void }) => {
+const SearchResults = ({ logs, search = '', hide } : SearchResultsProps) => {
   const { t } = useTranslation();
   const [searchColumn, setSearchColumn] = useState<SearchColumn>('plainMessage');
   const [limit, setLimit] = useState<SearchLimit>(50);
 
-  const data = useFilteredChatLogs(search, searchColumn, limit);
+  const data = useFilteredChatLogs(logs, search, searchColumn, limit);
 
   if (!data) {
     return <Text>{t('common.loading')}</Text>;
