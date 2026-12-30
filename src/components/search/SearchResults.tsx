@@ -2,7 +2,7 @@ import { Box, Text } from 'grommet';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ChatLog } from '../../types/ChatLog';
+import type { SearchableChatLog } from '../../types/ChatLog';
 import type { SearchColumn, SearchLimit } from '../../types/SearchColumn';
 import { useFilteredChatLogs } from '../../utils/dbUtils';
 import FormattedTrans from '../common/FormattedTrans';
@@ -10,7 +10,7 @@ import SearchOptions from './SearchOptions';
 import SearchTable from './SearchTable';
 
 interface SearchResultsProps {
-  logs: ChatLog[] | undefined;
+  logs: SearchableChatLog[] | undefined;
   search: string;
   hide: () => void;
 }
