@@ -43,10 +43,10 @@ Write correctly the first time — don't wait for the linter to catch violations
 bunx tsc -b                      # or: bunx tsc -b -p <path/to/tsconfig.json>
 ```
 
-**ESLint — currently broken in this project; details in `AGENTS.md`:** if
-`bunx eslint <file>` crashes, skip the lint run, note it briefly, and rely on
-Phase 1. If it runs again: `bunx eslint <file>` and fix errors directly —
-never just suppress them.
+**ESLint — runnable through the repository's TS 6 compatibility alias;
+details in `AGENTS.md`:** run `bunx eslint <file>` and fix errors directly —
+never just suppress them. If the command cannot run because of a missing or
+broken tool/config, note that and continue.
 
 ## On failures
 
