@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import theme from '../../config/theme';
 import { SettingsContext } from '../../utils/contextProviders/SettingsContext';
 import { ChatLogsContext } from '../../utils/contextProviders/StatsContext';
+import { useSearchableLogs } from '../../utils/dbUtils';
 import SearchResults from './SearchResults';
 
 const MIN_SEARCH_LENGTH = 2;
@@ -64,6 +65,8 @@ const Search = () => {
     [inputVisible],
   );
 
+  const logs = useSearchableLogs(inputVisible);
+
   if (stats.length === 0) return null;
 
   return (
@@ -95,7 +98,7 @@ const Search = () => {
             responsive={false}
             margin="large"
           >
-            <SearchResults {...{ search: value.trim(), hide }} />
+            <SearchResults {...{ logs, search: value.trim(), hide }} />
           </Layer>
         </Grommet>
       )}

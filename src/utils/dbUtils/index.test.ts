@@ -11,6 +11,7 @@ import {
   useChatLogStats,
   useChatLogsOfChar,
   useFilteredChatLogs,
+  useSearchableLogs,
 } from './index';
 
 const LOG: ChatLog = {
@@ -126,7 +127,7 @@ describe('dbUtils', () => {
     await addChatLog(searchableLog);
 
     const { result } = renderHook(() =>
-      useFilteredChatLogs('hello', 'plainMessage', 2),
+      useFilteredChatLogs(useSearchableLogs(true), 'hello', 'plainMessage', 2),
     );
 
     await waitFor(() => {
@@ -140,7 +141,7 @@ describe('dbUtils', () => {
     await addChatLog(LOG);
 
     const { result } = renderHook(() =>
-      useFilteredChatLogs('hello', 'plainMessage', 0),
+      useFilteredChatLogs(useSearchableLogs(true), 'hello', 'plainMessage', 2),
     );
 
     await waitFor(() => {

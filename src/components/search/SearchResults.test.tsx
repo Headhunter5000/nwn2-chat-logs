@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '../../utils/testUtils';
 import { useFilteredChatLogs } from '../../utils/dbUtils';
 import type { SearchFilterProps } from '../../utils/dbUtils/searchFilters';
+import { renderWithProviders } from '../../utils/testUtils';
 import SearchResults from './SearchResults';
 
 vi.mock('../../utils/dbUtils', () => ({
@@ -29,20 +29,20 @@ describe('SearchResults', () => {
   });
 
   it('shows the loading state while the search is running', () => {
-    renderWithProviders(<SearchResults search="hello" hide={vi.fn()} />);
+    renderWithProviders(<SearchResults logs={[]} search="hello" hide={vi.fn()} />);
     expect(screen.getByText('common.loading')).toBeInTheDocument();
   });
 
   it('renders the options but no table for an empty result', () => {
     vi.mocked(useFilteredChatLogs).mockReturnValue([]);
-    renderWithProviders(<SearchResults search="hello" hide={vi.fn()} />);
+    renderWithProviders(<SearchResults logs={[]} search="hello" hide={vi.fn()} />);
     expect(screen.getAllByRole('radio')).toHaveLength(7);
     expect(screen.queryByText('common.message')).not.toBeInTheDocument();
   });
 
   it('renders the results table when there are matches', () => {
     vi.mocked(useFilteredChatLogs).mockReturnValue([ROW]);
-    renderWithProviders(<SearchResults search="hello" hide={vi.fn()} />);
+    renderWithProviders(<SearchResults logs={[]} search="hello" hide={vi.fn()} />);
     // The table header marks the SearchTable branch (count > 0).
     // Row contents are covered in SearchTable.test.tsx.
     expect(screen.getByText('common.message')).toBeInTheDocument();

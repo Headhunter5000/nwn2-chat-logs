@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
 import db from '../../config/db';
 import type { ChatLog, ChatLogMessage } from '../../types/ChatLog';
 import type { SearchColumn } from '../../types/SearchColumn';
 import aggregateStats, { type NameAndDate } from './aggregateStats';
-import { finalFilterLogs, preFilterLogs } from './searchFilters';
+import { finalFilterLogs } from './searchFilters';
 
 export const useChatLogStats = () =>
   useLiveQuery(() =>
@@ -28,23 +29,22 @@ export const useChatLogsOfChar = (char: string): ChatLog[] | undefined =>
     [char],
   );
 
+export const useSearchableLogs = (enabled: boolean): ChatLog[] | undefined =>
+  useLiveQuery(
+    async () =>
+      enabled ? await db.chats.orderBy('date').reverse().toArray() : undefined,
+    [enabled],
+  );
+
 export const useFilteredChatLogs = (
+  logs: ChatLog[] | undefined,
   search: string,
   searchColumn: SearchColumn,
   limit: number,
 ) =>
-  useLiveQuery(
-    () => {
-      const collection = db.chats
-        .orderBy('date')
-        .reverse()
-        .filter(preFilterLogs(search, searchColumn));
-
-      return (limit > 0 ? collection.limit(limit) : collection)
-        .toArray()
-        .then(finalFilterLogs(search, searchColumn, limit));
-    },
-    [search, searchColumn, limit],
+  useMemo(
+    () => logs && finalFilterLogs(search, searchColumn, limit)(logs),
+    [logs, search, searchColumn, limit],
   );
 
 export const getChatLogIdByFileName = (
